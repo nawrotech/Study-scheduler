@@ -1,4 +1,6 @@
 __pycache__/
+TODO.txt
+which/
 *.py[cod]
 *$py.class
 *.so

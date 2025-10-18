@@ -8,7 +8,8 @@ VALIDATION_RULES = {
     },
     "scheduled_at": {
         "date_format": "%Y-%m-%d",
-        "error": "Date has to be in ISO 8601 format e.g. 2025-12-31"
+        "wrong_format_error": "Date has to be in ISO 8601 format e.g. 2025-12-31",
+        "past_date_error": "Past cannot be scheduled",
     },
     "description": {
         "min_length": 1,
@@ -47,13 +48,30 @@ def validate_future_date(date_input: str, date_format: str) -> bool:
     return parsed_date >= date.today()
         
 
+def validate_date_input(date: str, errors: dict | None = None) -> dict:
+    if not errors:
+        errors = {}
+
+    scheduled_at_rules = VALIDATION_RULES["scheduled_at"]
+    date_format = scheduled_at_rules["date_format"]
+    if not validate_date_format(date, date_format):
+        errors["scheduled_at"] = scheduled_at_rules["wrong_format_error"]
+        return errors
+
+    if not validate_future_date(date, date_format):
+        errors["scheduled_at"] = scheduled_at_rules["past_date_error"]
+        return errors
+    
+
 
 def validate_study_session(data: dict) -> dict:
     
     errors = {}
-
-    title, scheduled_at, description = data.values()
     
+    title = data.get("title")
+    scheduled_at = data.get("scheduled_at")
+    description = data.get("description")
+
     if not title:
         errors["title"] = "Title is required"
     else:
@@ -64,10 +82,7 @@ def validate_study_session(data: dict) -> dict:
     if not scheduled_at:
         errors["scheduled_at"] = "Scheduled at is required"
     else:
-        scheduled_at_rules = VALIDATION_RULES["scheduled_at"]
-        date_format = scheduled_at_rules["date_format"]
-        if not (validate_date_format(scheduled_at, date_format) and validate_future_date(scheduled_at, date_format)):
-            errors["scheduled_at"] = scheduled_at_rules["error"]
+        validate_date_input(scheduled_at, errors)
 
     if not description:
         errors["description"] = "Description is required"
