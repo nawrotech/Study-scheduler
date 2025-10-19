@@ -47,22 +47,45 @@ class StudySessionMenu:
         except KeyboardInterrupt:
             print("\nGoodbye") 
 
+    def handle_delete_session(self):
+        self.study_session_service.delete_by_id()
+
+
+    def handle_view_all_sessions(self):
+        print(self.study_session_service.find_sessions())
+
 
     def handle_create_session(self):
         
         sessions = []
+        title = ""
+        original_title = ""
+        description_prompt_message = ""
+        for i, (title_suffix, days_interval) in enumerate(self.study_session_service.SPACED_REPETITION_INTERVALS.items()):
+            
+            if i == 0:
+                original_title = self.input_collector.prompt_for_title()
+                title = f"{original_title} - {title_suffix}"
+                description_prompt_message = f"Enter description({title_suffix}): "
 
-        for i, days_interval in enumerate(self.study_session_service.SPACED_REPETITION_INTERVALS, 1):
+            if i == 1:
+                title = f"{original_title} - {title_suffix}"
+                description_prompt_message = f"Enter description({title_suffix}): "
+
+            if i == 2:
+                title = f"{original_title} - {title_suffix}"
+                description_prompt_message = f"Enter description({title_suffix}): "
 
             session = {
                 "interval_days": days_interval,
-                "title": self.input_collector.prompt_for_title(),
-                "description": self.input_collector.prompt_for_description()
+                "title": title,
+                "description": self.input_collector.prompt_for_description(description_prompt_message)
             }
 
             sessions.append(session)
-        
-        print(self.study_session_service.schedule_study_sessions(sessions))
+      
+        self.study_session_service.schedule_study_sessions(sessions)
+      
 
 
 

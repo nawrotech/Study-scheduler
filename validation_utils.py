@@ -6,16 +6,16 @@ VALIDATION_RULES = {
         "max_length": 255,
         "error": "Title must be 1-255 characters"
     },
+    "description": {
+        "min_length": 1,
+        "max_length": 800,
+        "error": "Description must be 1-800 characters"
+    },
     "scheduled_at": {
         "date_format": "%Y-%m-%d",
         "wrong_format_error": "Date has to be in ISO 8601 format e.g. 2025-12-31",
         "past_date_error": "Past cannot be scheduled",
     },
-    "description": {
-        "min_length": 1,
-        "max_length": 800,
-        "error": "Description must be 1-800 characters"
-    }
  
 }
 
@@ -23,7 +23,7 @@ VALIDATION_RULES = {
 def validate_string_length(value: str, min_length: int, max_length: int) -> bool:
     if not isinstance(value, str):
         return False
-    return min_length < len(value.strip()) <= max_length
+    return min_length <= len(value.strip()) <= max_length
 
 
 def validate_date_format(date_input: str, date_format) -> bool:
@@ -90,5 +90,4 @@ def validate_study_session(data: dict) -> dict:
         description_rules = VALIDATION_RULES["description"]
         if not validate_string_length(description, description_rules["min_length"], description_rules["max_length"]):
             errors["description"] = description_rules["error"]
-
     return errors

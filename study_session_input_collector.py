@@ -2,23 +2,17 @@
 
 class StudySessionInputCollector:
 
-    @staticmethod
-    def prompt_for_title() -> str:
+    def prompt_for_title(self) -> str:
         while not (title := input("Enter session title: ").strip()):
             print("Title cannot be empty, try again")
         return title
 
-    @staticmethod
-    def prompt_for_description() -> str:
-        while not (description := input("Enter session description: ").strip()):
+    def prompt_for_description(self, message: str) -> str:
+        while not (description := input(message).strip()):
             print("Description cannot be empty, try again")
         return description
 
 
-    def collect_study_session_data(self) -> dict:
-        return {
-            "title": self.prompt_for_title(),
-            "description": self.prompt_for_description()
-        }
+
 
 

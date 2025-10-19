@@ -31,16 +31,20 @@ class StudySessionRepository:
 
     def find_by_date(self, date: str) -> str | list[tuple]:
 
-        res = self.db.query('''
+        return self.db.query('''
             SELECT * 
             FROM study_session
             WHERE scheduled_at = :scheduled_at    
         ''', (date,))
 
-        return res
+   
 
+    def find_all_sessions(self) -> list[tuple]:
 
-    
+        return self.db.query('''
+            SELECT * 
+            FROM study_session
+        ''')
     
 
 
